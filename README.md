@@ -11,7 +11,7 @@
 
 A single-threaded limit order book matching engine in C++17 with **price-time priority (FIFO)**.
 
-**3.46 M ops/s · 163 ns median latency · O(log n) matching · O(1) cancel**
+**Median latency 149 to 163 ns · 3.5 to 5.3 M ops/s (see [Benchmark](#benchmark)) · O(log n) matching · O(1) cancel**
 
 ## What is a matching engine?
 
@@ -96,12 +96,16 @@ cmake --build build -j
 
 Release builds use `-O3 -march=native`, so benchmark numbers depend on the CPU they were measured on.
 
-## Roadmap
+## What came next
 
-- **Order types:** IOC, FOK, market orders, modify that keeps priority.
-- **Interfaces:** multi-symbol engine, FIX 4.4 gateway, market data feed (L2/L3).
-- **Reliability:** write-ahead log for crash recovery, nanosecond audit trail.
-- **Latency:** CPU pinning, huge pages, `template <Side>` to remove branches, lock-free SPSC queues between input, engine and output, prefetching.
+This prototype stops here. Most of its roadmap was built in [Order_Book](https://github.com/Ahmed-Berrada/Order_Book):
+
+- **Order types:** market orders, IOC, FOK, post-only, cancel-replace, iceberg and stop orders.
+- **Interfaces:** FIX 4.4 order entry and drop copy, a REST API, WebSocket and binary market-data feeds.
+- **Reliability:** a CRC-framed write-ahead journal, snapshots, crash recovery and replay.
+
+Still open, and planned for Order_Book's performance phase: CPU pinning, huge pages, a zero-allocation hot path,
+lock-free queues between input, engine and output, and a pre-sized id map (see the tail outlier above).
 
 ## License
 
