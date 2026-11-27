@@ -253,47 +253,18 @@ cmake --build build -j
 
 ---
 
-## Axes d'amélioration
+## La suite
 
-### Court terme
+Ce prototype s'arrête ici. L'essentiel de sa feuille de route a été construit dans
+[Order_Book](https://github.com/Ahmed-Berrada/Order_Book) :
 
-| Feature | Description |
-|---------|-------------|
-| **IOC / FOK** | Immediate-or-Cancel (fill max puis cancel le reste), Fill-or-Kill (tout ou rien) |
-| **Market Orders** | Pas de prix limite — exécution immédiate au meilleur prix disponible |
-| **Modify Order** | Actuellement naïf (cancel + re-add) — devrait conserver la priorité si même prix / qty réduite |
-| **Event callbacks** | Système de callbacks/listeners pour notifier les trades, book updates |
+- **Types d'ordres :** ordres au marché, IOC, FOK, post-only, cancel-replace, ordres iceberg et stop.
+- **Interfaces :** FIX 4.4 (saisie d'ordres et drop copy), une API REST, des flux de données de marché WebSocket et binaires.
+- **Fiabilité :** un journal d'écriture anticipée avec CRC, des snapshots, la reprise après crash et le rejeu.
 
-### Moyen terme
-
-| Feature | Description |
-|---------|-------------|
-| **Multi-symbole** | Un `MatchingEngine` qui gère N `OrderBook` (un par instrument/ISIN) |
-| **Protocole FIX** | Interface standard pour recevoir les ordres (FIX 4.4) |
-| **Market data feed** | Multicast des updates du book (L2/L3 data) |
-| **Persistance** | Write-ahead log pour recovery après crash |
-| **Audit trail** | Logging de chaque événement avec timestamp nanoseconde |
-
-### Long terme — Optimisations extrêmes
-
-| Optimisation | Gain attendu |
-|-------------|-------------|
-| **Kernel bypass (DPDK/RDMA)** | Élimine la couche réseau du kernel → -10μs en network latency |
-| **Huge pages** | Réduit les TLB misses pour le pool allocator |
-| **CPU pinning + isolcpus** | Élimine les context switches sur le core du matching |
-| **Template `<Side>`** | Élimine les branches bid/ask à la compilation (zero-cost) |
-| **`boost::intrusive::rbtree`** | Remplacement du `std::map` avec contrôle total de l'allocation |
-| **Lock-free SPSC queue** | Pour le pipeline input → engine → output sans lock |
-| **Prefetch** | `__builtin_prefetch` sur le prochain level pendant le fill courant |
-
-### Alternatives architecturales à explorer
-
-| Alternative | Trade-off |
-|------------|-----------|
-| **Array-indexed book** (prix = index) | O(1) lookup mais gaspille mémoire si range large |
-| **Skip list** au lieu de `std::map` | Potentiellement meilleur cache behavior, même complexité |
-| **Custom red-black tree** | Contrôle de l'allocation, nœuds intrusifs pour éviter le double pointeur |
-| **Flat sorted vector** | Excellent pour read-heavy (localité), mauvais pour insert-heavy |
+Reste à faire, prévu pour la phase performance d'Order_Book : épinglage CPU, huge pages, chemin critique sans
+allocation, files sans verrou entre l'entrée, le moteur et la sortie, et une table d'identifiants dimensionnée à
+l'avance (voir la valeur extrême ci-dessus).
 
 ---
 
