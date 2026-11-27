@@ -4,8 +4,14 @@
 
 *[English version](README.md)*
 
+> **Ce dépôt est le prototype C++ d'[Order_Book](https://github.com/Ahmed-Berrada/Order_Book).** Je l'ai écrit d'abord
+> pour comprendre ce qui rend un moteur d'appariement rapide. Le projet continue dans Order_Book (Java 21), qui ajoute
+> un journal d'écriture anticipée et la reprise après crash, des passerelles FIX 4.4 et REST, des flux de données de
+> marché et d'autres types d'ordres. Ce dépôt est archivé et sert de référence pour les mesures de latence ci-dessous.
+> Présentation : [ahmedberrada.com/fr/work/order-book](https://www.ahmedberrada.com/fr/work/order-book).
+
 > Moteur d'appariement haute performance en C++17 — Price-Time Priority FIFO
-> **3.46M ops/sec | 163ns médiane | O(log n) matching**
+> **Latence médiane de 149 à 163 ns | 3,5 à 5,3 M ops/s (voir [Performance](#performance)) | O(log n) matching**
 
 ---
 
@@ -81,7 +87,8 @@ Sur un marché, des milliers de participants émettent simultanément des ordres
 ```
 lob-engine/
 ├── CMakeLists.txt                 # Build system (C++17, -O3 -march=native)
-├── README.md
+├── README.md                      # English
+├── README.fr.md                   # Français
 ├── include/lob/
 │   ├── types.h                    # Price, OrderId, Side, Trade, OrderType
 │   ├── order.h                    # Order struct (noeud intrusive list)
@@ -95,7 +102,7 @@ lob-engine/
 ├── tests/
 │   └── test_orderbook.cpp         # 8 tests unitaires
 └── bench/
-    └── benchmark.cpp              # Benchmark 5M ops (latence + throughput)
+    └── benchmark.cpp              # 5M ops après un warm-up (latence + throughput)
 ```
 
 ---
@@ -205,22 +212,28 @@ Avec $n$ = nombre de niveaux de prix actifs (typiquement <1000 sur un instrument
 
 ## Performance
 
-```
-=== LOB Matching Engine Benchmark ===
+`bench/benchmark.cpp` : 5 millions d'opérations après un warm-up de 100 000, seed déterministe (42). Répartition : 60 %
+d'ajouts, 25 % d'annulations, 15 % d'ordres agressifs. Chaque opération est chronométrée seule avec
+`std::chrono::high_resolution_clock` ; la zone chronométrée inclut aussi le tirage aléatoire du prix et de la quantité,
+et une zone vide coûte environ 15 ns.
 
-Operations:    5.00M
-Throughput:    3.46 M ops/sec
-Mean latency:  253.16 ns
-Median (P50):  163.00 ns
-P99:           996.00 ns
-P99.9:         5517.00 ns
+| Mesure | Première publication | Reproduit (médiane de 8 exécutions) |
+|---|---|---|
+| Débit | 3,46 M ops/s | 5,34 M ops/s |
+| Latence moyenne | 253,16 ns | 166 ns |
+| Médiane (P50) | 163 ns | 149 ns |
+| P99 | 996 ns | 460 ns |
+| P99.9 | 5 517 ns | 909 ns |
 
---- Targets ---
-Throughput > 2M ops/sec: PASS ✓
-Median < 500ns:          PASS ✓
-```
+- **Première publication :** le matériel et le compilateur n'avaient pas été notés ; chiffres indicatifs.
+- **Reproduit :** HP ProBook 450 G7, Intel Core i7-10510U, Ubuntu 24.04, g++ 13.3, `-O3 -march=native`, gouverneur
+  `powersave`, pas d'épinglage de cœur, charge moyenne d'environ 1,2. Un portable, pas une machine de benchmark réglée.
+  D'une exécution à l'autre, la médiane et le P99 varient de moins de 3 %, le P99.9 d'environ 8 %.
 
-**Méthodologie :** 5 millions d'opérations avec distribution réaliste (60% ajouts, 25% cancels, 15% ordres agressifs). Seed déterministe pour la reproductibilité. Warm-up de 100K ops avant mesure.
+**Valeur extrême connue.** Sur 50 millions d'opérations, la latence maximale est d'environ 68 ms, toujours à la même
+opération : la `std::unordered_map` des identifiants qui se réorganise (rehash) avec environ 9,4 millions d'entrées.
+La construire avec assez de buckets ramène le maximum à environ 1 ms et augmente le débit d'environ un tiers. L'analyse :
+[Lire une queue de latence sans se tromper soi-même](https://www.ahmedberrada.com/fr/writing/reading-a-latency-tail).
 
 ---
 
