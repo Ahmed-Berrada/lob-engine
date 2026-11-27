@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Ahmed-Berrada/lob-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmed-Berrada/lob-engine/actions/workflows/ci.yml)
 
-*[English version](README.en.md)*
+*[English version](README.md)*
 
 > Moteur d'appariement haute performance en C++17 — Price-Time Priority FIFO
 > **3.46M ops/sec | 163ns médiane | O(log n) matching**

@@ -2,7 +2,12 @@
 
 [![CI](https://github.com/Ahmed-Berrada/lob-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Ahmed-Berrada/lob-engine/actions/workflows/ci.yml)
 
-*[Version française](README.md)*
+*[Version française](README.fr.md)*
+
+> **This is the C++ prototype of [Order_Book](https://github.com/Ahmed-Berrada/Order_Book).** I wrote it first to learn
+> what makes a matching engine fast. The project continues in Order_Book (Java 21), which adds a write-ahead journal and
+> crash recovery, FIX 4.4 and REST gateways, market-data feeds and more order types. This repository is archived and
+> kept as the reference for the latency figures below. Write-up: [ahmedberrada.com/work/order-book](https://www.ahmedberrada.com/work/order-book).
 
 A single-threaded limit order book matching engine in C++17 with **price-time priority (FIFO)**.
 
