@@ -91,13 +91,13 @@ int main() {
     std::cout << "=== LOB Matching Engine Benchmark ===\n\n";
     std::cout << "Warming up...\n";
 
-    // Warm-up run
-    //run_benchmark(100000);
+    // Warm-up run: brings code, branch predictors and the allocator into a steady state. Results are discarded.
+    run_benchmark(100000);
 
     std::cout << "Running benchmark...\n\n";
 
     // Main benchmark: 5M operations
-    size_t num_ops = 50000000;
+    size_t num_ops = 5000000;
     auto result = run_benchmark(num_ops);
 
     std::cout << std::fixed << std::setprecision(2);
