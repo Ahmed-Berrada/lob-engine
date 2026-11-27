@@ -19,17 +19,27 @@ A matching engine is the core of any electronic exchange: it pairs buyers and se
 
 ## Benchmark
 
-5 million operations, deterministic seed, 100K-operation warm-up before measurement. Mix: 60 % adds, 25 % cancels, 15 % aggressive orders.
+`bench/benchmark.cpp`: 5 million operations after a 100,000-operation warm-up, deterministic seed (42). Mix: 60 % adds,
+25 % cancels, 15 % aggressive orders. Each operation is timed on its own with `std::chrono::high_resolution_clock`; the
+timed region also includes the random draws for price and quantity, and an empty timed region costs about 15 ns.
 
-| Metric | Result |
-|---|---|
-| Throughput | 3.46 M ops/s |
-| Mean latency | 253.16 ns |
-| Median (P50) | 163 ns |
-| P99 | 996 ns |
-| P99.9 | 5,517 ns |
+| Metric | First published | Reproduced (median of 8 runs) |
+|---|---|---|
+| Throughput | 3.46 M ops/s | 5.34 M ops/s |
+| Mean latency | 253.16 ns | 166 ns |
+| Median (P50) | 163 ns | 149 ns |
+| P99 | 996 ns | 460 ns |
+| P99.9 | 5,517 ns | 909 ns |
 
-The tail (P99.9) is about 34 times the median, which is the number to work on next (see Roadmap).
+- **First published:** the hardware and compiler were not recorded, so treat these as indicative.
+- **Reproduced:** HP ProBook 450 G7, Intel Core i7-10510U, Ubuntu 24.04, g++ 13.3, `-O3 -march=native`, `powersave`
+  governor, no core pinning, load average about 1.2. A laptop, not a tuned benchmark machine: the numbers say how the
+  engine behaves, not how fast it can go. Between runs the median and P99 moved by less than 3 %, the P99.9 by about 8 %.
+
+**Known tail outlier.** With 50 million operations the maximum latency is about 68 ms, always at the same operation: the
+id-to-order `std::unordered_map` rehashing about 9.4 million entries at once. Constructing it with enough buckets brings
+the maximum down to about 1 ms and raises throughput by about a third. The investigation is written up in
+[Reading a latency tail without fooling yourself](https://www.ahmedberrada.com/writing/reading-a-latency-tail).
 
 ## Architecture
 
@@ -72,7 +82,7 @@ Here n is the number of active price levels.
 include/lob/   types.h, order.h, level.h, pool_allocator.h, order_book.h, matching_engine.h
 src/           order_book.cpp, matching_engine.cpp
 tests/         test_orderbook.cpp   (8 unit tests)
-bench/         benchmark.cpp        (5M operations, latency and throughput)
+bench/         benchmark.cpp        (5M operations after a warm-up, latency and throughput)
 ```
 
 ## Build and run
