@@ -152,7 +152,7 @@ PoolAllocator<Order, 65536>  // blocs de 64K ordres pré-alloués
 - `new`/`delete` → appel système potentiel, 50-200ns de latence non-déterministe
 - Le pool pré-alloue et maintient une free-list → alloc/dealloc en ~5ns
 - Pas de fragmentation mémoire
-- Latence **déterministe** (pas de worst-case malloc)
+- Pas de `malloc` par ordre ; le `std::vector<Trade>` renvoyé par le matching reste alloué sur le tas, donc le chemin critique n'est pas totalement sans allocation
 
 ### 5. `unordered_map<OrderId, Order*>` pour le cancel
 

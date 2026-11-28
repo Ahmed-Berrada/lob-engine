@@ -58,7 +58,7 @@ MatchingEngine
 1. **Integer prices (`int64_t`)**: one tick is 0.01 EUR, so 150.25 EUR is stored as 15025. Floating point breaks equality (`0.1 + 0.2 != 0.3`) and prices are discrete anyway.
 2. **`std::map` for the price tree**: the sorted order gives the best price at `begin()` in O(1). A hash map would need an O(n) scan, and an array indexed by price wastes memory on a sparse range.
 3. **Intrusive linked list per price level**: the `prev` and `next` pointers live inside `Order`, so there is one allocation per order, better cache locality than `std::list`, and O(1) push, pop and unlink.
-4. **Pool allocator**: pre-allocated blocks and a free list make allocation cost a few nanoseconds with no `malloc` jitter and no fragmentation.
+4. **Pool allocator**: pre-allocated blocks and a free list make order allocation cost a few nanoseconds with no per-order `malloc` and no fragmentation. The match step still returns a heap-allocated `std::vector<Trade>`, so the hot path is not allocation-free (see the open items below).
 5. **Hash map for cancel**: finds any order by id in amortised O(1), then unlinks it from its level in O(1).
 6. **Single thread per book**: arrival order defines priority, so a book is sequential by nature. Locks would hurt P99, and the usual scaling pattern is one thread per symbol.
 
