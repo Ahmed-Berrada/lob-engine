@@ -7,6 +7,9 @@ OrderBook::OrderBook() {}
 OrderBook::~OrderBook() {}
 
 std::vector<Trade> OrderBook::add_order(OrderId id, Side side, Price price, Quantity qty, Timestamp ts) {
+    // Reject duplicate ids of resting orders: book unchanged, no trades
+    if (orders_.find(id) != orders_.end()) return {};
+
     // Allocate order from pool
     Order* order = pool_.allocate();
     *order = Order(id, side, price, qty, ts);
@@ -36,8 +39,11 @@ bool OrderBook::cancel_order(OrderId id) {
 }
 
 std::vector<Trade> OrderBook::modify_order(OrderId id, Price new_price, Quantity new_qty, Timestamp ts) {
+    auto it = orders_.find(id);
+    if (it == orders_.end()) return {};  // unknown id: nothing to modify
+    Side side = it->second->side;        // keep the order's real side
     cancel_order(id);
-    return add_order(id, Side::BID, new_price, new_qty, ts); // Side will be passed properly
+    return add_order(id, side, new_price, new_qty, ts);
 }
 
 Price OrderBook::best_bid() const {

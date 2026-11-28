@@ -1,5 +1,11 @@
 #include "lob/matching_engine.h"
-#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+
+// Always-on check: does not depend on NDEBUG, so tests fail loudly in Release too
+#define assert(cond) do { if (!(cond)) { \
+    std::fprintf(stderr, "CHECK FAILED %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+    std::abort(); } } while (0)
 #include <iostream>
 
 using namespace lob;
@@ -152,6 +158,41 @@ void test_empty_book_operations() {
     std::cout << "[PASS] test_empty_book_operations\n";
 }
 
+void test_modify_keeps_side() {
+    MatchingEngine engine;
+    engine.submit_order(1, Side::ASK, 10100, 100);
+    auto trades = engine.modify_order(1, 10200, 60);
+    assert(trades.empty());
+    assert(engine.order_count() == 1);
+    assert(engine.best_ask() == 10200);
+    assert(engine.best_bid() == 0);
+
+    // A bid modified stays a bid
+    engine.submit_order(2, Side::BID, 10000, 10);
+    engine.modify_order(2, 10050, 10);
+    assert(engine.best_bid() == 10050);
+    assert(engine.best_ask() == 10200);
+
+    // Unknown id: no-op
+    assert(engine.modify_order(99, 1, 1).empty());
+    assert(engine.order_count() == 2);
+
+    std::cout << "[PASS] test_modify_keeps_side\n";
+}
+
+void test_duplicate_id_rejected() {
+    MatchingEngine engine;
+    engine.submit_order(1, Side::BID, 10000, 100);
+    auto trades = engine.submit_order(1, Side::ASK, 10000, 100);
+    assert(trades.empty());
+    assert(engine.order_count() == 1);
+    assert(engine.best_bid() == 10000);
+    assert(engine.cancel_order(1));
+    assert(engine.order_count() == 0);
+
+    std::cout << "[PASS] test_duplicate_id_rejected\n";
+}
+
 int main() {
     test_add_and_cancel();
     test_no_match_spread();
@@ -161,6 +202,8 @@ int main() {
     test_price_priority();
     test_multi_level_partial();
     test_empty_book_operations();
+    test_modify_keeps_side();
+    test_duplicate_id_rejected();
 
     std::cout << "\n=== ALL TESTS PASSED ===\n";
     return 0;
