@@ -22,3 +22,6 @@ target_link_libraries(bench PRIVATE lob_engine)
 # Test executable
 add_executable(tests tests/test_orderbook.cpp)
 target_link_libraries(tests PRIVATE lob_engine)
+
+enable_testing()
+add_test(NAME unit_tests COMMAND tests)
