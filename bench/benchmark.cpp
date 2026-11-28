@@ -22,7 +22,7 @@ BenchResult run_benchmark(size_t num_ops) {
     MatchingEngine engine;
     std::mt19937_64 rng(42); // deterministic seed
 
-    // Price distribution around mid-price 10000 (±50 ticks)
+    // Price distribution around mid-price 10000 (9500..10500, i.e. ±500 ticks)
     std::uniform_int_distribution<Price> price_dist(9500, 10500);
     std::uniform_int_distribution<Quantity> qty_dist(1, 1000);
     std::uniform_int_distribution<int> action_dist(0, 99);
