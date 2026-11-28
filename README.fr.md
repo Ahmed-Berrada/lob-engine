@@ -11,7 +11,7 @@
 > Présentation : [ahmedberrada.com/fr/work/order-book](https://www.ahmedberrada.com/fr/work/order-book).
 
 > Moteur d'appariement haute performance en C++17 — Price-Time Priority FIFO
-> **Latence médiane de 149 à 163 ns | 3,5 à 5,3 M ops/s (voir [Performance](#performance)) | O(log n) matching**
+> **Latence médiane de 149 ns | 5,3 M ops/s sur un i7-10510U (reproduit, voir [Performance](#performance)) | O(log n) matching**
 
 ---
 
